@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private authenticated user profile including PII such as email.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display name shown to contacts." },
+        "email": { "type": "string", "description": "Private Google account email address." },
+        "bio": { "type": "string", "description": "User status bio message." },
+        "avatarColor": { "type": "string", "description": "Hex color token for user avatar badge." },
+        "photoBase64": { "type": "string", "description": "Optional compressed avatar JPEG in base64." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when profile was created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when profile was last updated." }
+      },
+      "required": ["userId", "displayName", "bio", "avatarColor", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public discoverable profile for Antssoy contact search without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "bio": { "type": "string", "description": "Public bio/about line." },
+        "avatarColor": { "type": "string", "description": "Hex color for avatar circle." },
+        "photoBase64": { "type": "string", "description": "Optional compressed avatar JPEG in base64." },
+        "discoverable": { "type": "boolean", "description": "Whether user appears in Antssoy contact discovery." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of directory entry creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "displayName", "bio", "avatarColor", "discoverable", "createdAt", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "A 1-on-1, self-note, or group conversation between Antssoy users.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array", "description": "List of participant UIDs (1 to 50)." },
+        "createdBy": { "type": "string", "description": "UID of the user who created the chat." },
+        "group": { "type": "boolean", "description": "True for group chats, false for direct or self chats." },
+        "title": { "type": "string", "description": "Optional chat or group title." },
+        "memberNames": { "type": "object", "description": "Map of member UID to display name." },
+        "lastMessageText": { "type": "string", "description": "Preview text of the latest message." },
+        "lastMessageSenderId": { "type": "string", "description": "UID of sender of the latest message." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest message." },
+        "unreadCounts": { "type": "object", "description": "Map of member UID to unread message count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when chat was created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when chat metadata was updated." }
+      },
+      "required": ["memberUids", "createdBy", "group", "title", "memberNames", "lastMessageText", "lastMessageSenderId", "lastMessageAt", "unreadCounts", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a chat with denormalized memberUids for O(1) security evaluation.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Parent chat document ID." },
+        "senderId": { "type": "string", "description": "UID of message sender." },
+        "senderName": { "type": "string", "description": "Display name of message sender." },
+        "memberUids": { "type": "array", "description": "Denormalized participant UIDs from parent chat." },
+        "text": { "type": "string", "description": "Message text content." },
+        "imageBase64": { "type": "string", "description": "Optional compressed JPEG photo attachment in base64." },
+        "replyToId": { "type": "string", "description": "Optional ID of quoted message." },
+        "replyToText": { "type": "string", "description": "Optional snippet of quoted message." },
+        "replyToSenderName": { "type": "string", "description": "Optional author name of quoted message." },
+        "reactions": { "type": "object", "description": "Map of user UID to emoji reaction string." },
+        "deleted": { "type": "boolean", "description": "Whether the sender soft-deleted this message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when message was sent." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when message was last modified." }
+      },
+      "required": ["chatId", "senderId", "senderName", "memberUids", "text", "reactions", "deleted", "createdAt", "updatedAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "WhatsApp-style Actu/Statut text card published by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of status author." },
+        "authorName": { "type": "string", "description": "Display name of status author." },
+        "text": { "type": "string", "description": "Status message text." },
+        "colorHex": { "type": "string", "description": "Beige/rose background card hex color." },
+        "active": { "type": "boolean", "description": "Whether status is currently active and visible." },
+        "viewerUids": { "type": "array", "description": "List of UIDs who viewed this status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when status was posted." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when status was updated." }
+      },
+      "required": ["userId", "authorName", "text", "colorHex", "active", "viewerUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user profile documents isolated per authenticated user."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public discoverable Antssoy contact directory without PII."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Conversation threads accessible only to listed memberUids."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside a conversation."
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusUpdate" },
+      "description": "Active Actus/Status updates shared by Antssoy users."
+    }
+  }
+}

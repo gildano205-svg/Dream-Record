@@ -1,0 +1,6 @@
+{
+  "name": "Antssoy",
+  "description": "Application de messagerie instantanée moderne aux tons beige et rose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
